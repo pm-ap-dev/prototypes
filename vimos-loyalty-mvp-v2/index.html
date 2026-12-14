@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Программа лояльности · Вариант 2 · Личный кабинет ВИМОС</title>
+<title>Программа лояльности · Вариант 2 · Личный кабинет</title>
 <style>
   * { box-sizing: border-box; }
   body { margin: 0; background: #f5f5f5; color: #171717; font: 16px/1.5 system-ui, sans-serif; }
@@ -291,7 +291,7 @@
                 <span class="tag">Скоро</span>
               </article>
               <article class="panel stack upcoming">
-                <h3>Подарки ВИМОС</h3>
+                <h3>Подарки</h3>
                 <span class="tag">Скоро</span>
               </article>
             </div>
@@ -311,7 +311,7 @@
         </div>
         <ol class="history" id="history">
           <li data-operation="accrual"><div><strong>Заказ № VM000001</strong><small>28 октября · Начислено</small></div><strong>+1 100 баллов</strong></li>
-          <li data-operation="debit"><div><strong>Перевод · Иванов Иван Иванович</strong><small>Карта ВИМОС •••• 1042 · 25 октября · Выполнено</small></div><strong>−2 000 баллов</strong></li>
+          <li data-operation="debit"><div><strong>Перевод · Иванов Иван Иванович</strong><small>Карта •••• 1042 · 25 октября · Выполнено</small></div><strong>−2 000 баллов</strong></li>
         </ol>
         <p id="history-empty" role="status" hidden>Операций этого вида пока нет.</p>
       </section>
@@ -512,13 +512,13 @@
 
   function showRecipients(selected) {
     if (!recipients.length) {
-      show('Перевод недоступен', element('p', 'У организации нет привязанных физических лиц с картой ВИМОС.'));
+      show('Перевод недоступен', element('p', 'У организации нет привязанных физических лиц с картой.'));
       return;
     }
     const buttons = recipients.map(person => {
       const button = element('button', '');
       button.className = 'employee';
-      button.append(element('strong', person.name), element('small', 'Карта ВИМОС ' + person.card));
+      button.append(element('strong', person.name), element('small', 'Карта ' + person.card));
       button.addEventListener('click', () => showAmount(person));
       return button;
     });
@@ -530,7 +530,7 @@
     if (!recipients.includes(person)) return;
     show('Перевод на карту физического лица', byId('amount-template').content.cloneNode(true));
     byId('recipient').textContent = person.name;
-    byId('recipient-card').textContent = 'Карта ВИМОС ' + person.card;
+    byId('recipient-card').textContent = 'Карта ' + person.card;
     byId('available').textContent = 'Доступно ' + pointsText(balance) + ' баллов';
     const input = byId('points');
     const error = byId('amount-error');
@@ -582,7 +582,7 @@
       updateBalance();
       const description = document.createElement('div');
       description.append(element('strong', 'Перевод · ' + person.name),
-        element('small', 'Карта ВИМОС ' + person.card + ' · Демонстрационная операция · Выполнено'));
+        element('small', 'Карта ' + person.card + ' · Демонстрационная операция · Выполнено'));
       const row = element('li', '');
       row.dataset.demo = 'true';
       row.dataset.operation = 'debit';
