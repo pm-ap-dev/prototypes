@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Минеральная вата | ВИМОС</title>
+<style>
+  :root {
+    color-scheme: light;
+    font: 16px/1.5 system-ui, sans-serif;
+    color: #202020;
+    background: #fff;
+    --line: #dedede;
+    --muted: #595959;
+    --surface: #f5f5f5;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; }
+  a { color: inherit; text-decoration: none; }
+  a:hover { color: var(--muted); }
+  a:focus-visible { outline: 2px solid #222; outline-offset: 4px; border-radius: 3px; }
+  .wrap { max-width: 1336px; margin: auto; padding-inline: clamp(18px, 4vw, 56px); }
+  header { border-bottom: 1px solid var(--line); }
+  .muted, .meta { color: var(--muted); }
+  .meta { font-size: .85rem; }
+  main { padding-block: 27px 64px; }
+  .breadcrumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 18px; }
+  h1, h2, h3, p { margin: 0; }
+  h1, h2 { line-height: 1.12; letter-spacing: -.035em; }
+  h1 { font-size: clamp(2.15rem, 5vw, 3.75rem); margin-bottom: 12px; }
+  h2 { font-size: clamp(1.65rem, 3vw, 2.45rem); }
+  .page-placeholder {
+    display: grid; place-items: center; min-height: 120px; padding: 20px;
+    background: #ededed; border: 1px solid var(--line); border-radius: 12px;
+    color: var(--muted); font-weight: 650; text-align: center;
+  }
+  .catalog { min-height: 160px; }
+  .site-chrome {
+    display: grid; place-items: center; min-height: 64px;
+    background: #ededed; color: var(--muted); font-weight: 650;
+  }
+  .review-card { border: 1px solid var(--line); border-radius: 16px; }
+  .placeholder { display: grid; place-items: center; min-height: 82px; background: #efefef; border-radius: 10px; }
+  .placeholder::before {
+    content: ""; width: 42%; max-width: 140px; aspect-ratio: 2.65;
+    border-radius: 5px; background: repeating-linear-gradient(165deg, #cecece 0 6px, #d9d9d9 6px 9px);
+    box-shadow: 0 4px 0 #bdbdbd;
+  }
+  .section { margin-top: 36px; border-top: 1px solid var(--line); padding-top: 26px; }
+  .section[aria-labelledby="popular"] { border-top: 0; padding-top: 0; }
+  .section h2 { margin-bottom: 17px; }
+  .review-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+  .review-card { min-width: 0; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+  .review-product {
+    display: grid; grid-template-columns: 64px minmax(0, 1fr);
+    gap: 12px; align-items: start; padding-top: 12px;
+  }
+  .review-card .placeholder { inline-size: 64px; block-size: 64px; min-height: 0; }
+  .review-product-details { display: grid; justify-items: start; gap: 4px; }
+  .review-product-details .product-name { min-width: 0; max-width: 100%; }
+  .review-product-title {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow-wrap: anywhere;
+    overflow: hidden;
+  }
+  .quote-text {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    min-block-size: 4.5em;
+    overflow: hidden;
+    font-size: 1.05rem;
+    font-weight: 400;
+    line-height: 1.5;
+  }
+  .quote-author { display: block; margin-bottom: 8px; color: var(--muted); font-size: .8rem; }
+  .review-card button {
+    appearance: none; background: none; border: 0; padding: 0;
+    color: inherit; font: inherit; text-align: left; cursor: pointer;
+  }
+  .review-card button.product-name {
+    color: var(--muted); font-size: .85rem; font-weight: 550; line-height: 1.35;
+  }
+  .review-card button.rating { color: var(--muted); font-size: .8rem; font-weight: 550; padding-block: 4px; }
+  button:focus-visible { outline: 2px solid #222; outline-offset: 4px; border-radius: 3px; }
+  dialog {
+    width: min(440px, calc(100% - 32px)); padding: 24px; border: 1px solid var(--line);
+    border-radius: 16px; color: inherit; background: #fff;
+  }
+  dialog::backdrop { background: rgb(0 0 0 / 40%); }
+  dialog h2 { font-size: 1.5rem; }
+  dialog p { margin-block: 12px 20px; }
+  dialog button {
+    border: 0; border-radius: 99px; padding: 10px 18px; min-height: 44px;
+    background: #272727; color: #fff; font: inherit; cursor: pointer;
+  }
+  .seo { margin-top: 30px; }
+  @media (max-width: 1080px) { .review-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 690px) {
+    .review-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 415px) {
+    .review-grid { grid-template-columns: 1fr; }
+    .review-card { padding: 11px; }
+  }
+</style>
+</head>
+<body>
+<header class="site-chrome">Шапка сайта</header>
+<main class="wrap" id="app"></main>
+<footer class="site-chrome">Подвал сайта</footer>
+<dialog id="link-info" aria-labelledby="link-title" aria-describedby="link-description">
+  <h2 id="link-title">Справка</h2>
+  <p id="link-description"></p>
+  <form method="dialog"><button autofocus>Закрыть</button></form>
+</dialog>
+<script>
+  const products = [
+    { id: 23239951, name: 'Роквул Лайт Баттс Скандик 100×600×1200', area: 4.32, price: 2280, count: 5, author: 'Алексей', text: 'Утепляли мансарду. Плиты плотно встали между стропилами.' },
+    { id: 23239944, name: 'Роквул Лайт Баттс Скандик 100×600×800', area: 2.88, price: 1409, count: 5, author: 'Марина', text: 'Удобный размер для работы в одиночку.' },
+    { id: 23239937, name: 'Роквул Лайт Баттс Скандик 50×600×800', area: 5.76, price: 1409, count: 5, author: 'Илья', text: 'Плиты легко подрезать под узкие проемы.' },
+    { id: 23863125, name: 'Роквул Лайт Баттс Экстра 100×1000×600', area: 2.4, price: 2030, count: 8, author: 'Андрей', text: 'Плиты плотные и хорошо держат форму. Утеплял стену в мастерской: плиты легко резались обычным ножом и плотно вставали между стойками. В углах подрезал их по месту, так что заметных щелей не осталось. На работу ушло два вечера.' },
+    { id: 23863118, name: 'Роквул Лайт Баттс Экстра 50×600×1000', area: 4.8, price: 2030, count: 6, author: 'Елена', text: 'Брали для перегородок. Плиты удобно резать и укладывать.' },
+    { id: 23652132, name: 'Роквул Рокфасад 50×600×1000', area: 2.4, price: 2299, count: 4, author: 'Михаил', text: 'Геометрия ровная, крепить к фасаду было удобно.' },
+    { id: 23781085, name: 'ТеплоКНАУФ для кровли 150×1220×5500', area: 6.7, price: 3769, count: 3, author: 'Олег', text: 'Рулон удобно раскатывать по скату.' },
+    { id: 26019031, name: 'ТеплоКНАУФ для перекрытий 100×1220×7380', area: 9, price: 2449, count: 8, author: 'Сергей', text: 'Рулон раскатали между лагами. Материал быстро расправился.' },
+    { id: 23781078, name: 'ТеплоКНАУФ для перекрытий 50×1220×7380', area: 18, price: 2449, count: 4, author: 'Анна', text: 'Большой рулон пригодился для чердака.' },
+    { id: 26318073, name: 'КНАУФ НОРД 50×600×1250', area: 9, price: 2229, count: 7, author: 'Дмитрий', text: 'Плиты одинаковой толщины, укладываются ровно.' },
+    { id: 26318080, name: 'КНАУФ НОРД 100×600×1250', area: 4.5, price: 2229, count: 4, author: 'Николай', text: 'Утеплитель подошел, но часть углов в упаковке была смята.', mixed: true }
+  ];
+
+  const byId = new Map(products.map(product => [product.id, product]));
+  const categories = {
+    insulation: { name: 'Теплоизоляция', children: ['wool'], items: [] },
+    wool: { name: 'Минеральная вата', children: ['slabs', 'rolls'], items: [23239951, 23863125] },
+    slabs: { name: 'Плиты', children: ['short', 'facade', 'nord'], items: [23239951, 23863125, 23863118, 26318073] },
+    rolls: { name: 'Рулоны', children: ['roof'], items: [26019031, 23781078] },
+    short: { name: 'Скандик 800 мм', children: [], items: [23239937, 23239944] },
+    facade: { name: 'Фасадные плиты', children: [], items: [23652132] },
+    nord: { name: 'НОРД 100 мм', children: [], items: [26318080] },
+    roof: { name: 'Для кровли', children: [], items: [23781085] }
+  };
+  const parents = Object.fromEntries(Object.entries(categories).flatMap(
+    ([key, category]) => category.children.map(child => [child, key])
+  ));
+  const reviewsByProduct = new Map(products.map(product => {
+    const reviews = Array.from({ length: product.count }, (_, index) => ({
+      id: index + 1,
+      date: index < 2 ? '2026-11-18' : `2026-10-${String(28 - index).padStart(2, '0')}`,
+      published: true,
+      score: product.mixed && index === 0 ? 4 : 5,
+      author: index === 0 ? product.author : 'Покупатель',
+      text: index === 0 ? product.text : 'Использовали при утеплении. Материал подошел по размеру.'
+    }));
+    if (product.id === 23863125) {
+      reviews.push({ id: 99, date: '2026-12-01', published: false, score: 5, author: 'Черновик', text: 'Демонстрационный черновик.' });
+    }
+    return [product.id, reviews];
+  }));
+
+  const params = new URLSearchParams(location.search);
+  const categoryKey = Object.hasOwn(categories, params.get('category')) ? params.get('category') : 'wool';
+
+  function productsIn(key, ids = new Set()) {
+    const category = categories[key];
+    category.items.forEach(id => ids.add(id));
+    category.children.forEach(child => productsIn(child, ids));
+    return ids;
+  }
+
+  function publishedReviews(id) {
+    return reviewsByProduct.get(id).filter(review => review.published)
+      .sort((a, b) => b.date.localeCompare(a.date) || a.id - b.id);
+  }
+
+  function popularReviews(ids) {
+    return Array.from(new Set(ids), id => {
+      const reviews = publishedReviews(id);
+      return {
+        product: byId.get(id),
+        count: reviews.length,
+        scoreTotal: reviews.reduce((sum, review) => sum + review.score, 0),
+        review: reviews.find(review => review.score === 5)
+      };
+    }).filter(row => row.count && row.scoreTotal === 5 * row.count)
+      .sort((a, b) => b.count - a.count || a.product.id - b.product.id)
+      .slice(0, 5);
+  }
+
+  function reviewCount(count) {
+    const lastTwo = count % 100;
+    const last = count % 10;
+    if (lastTwo >= 11 && lastTwo <= 14) return `${count} отзывов`;
+    if (last === 1) return `${count} отзыв`;
+    return `${count} ${last >= 2 && last <= 4 ? 'отзыва' : 'отзывов'}`;
+  }
+
+  function crumbs(key, includeCurrent) {
+    const chain = [];
+    for (let cursor = includeCurrent ? key : parents[key]; cursor; cursor = parents[cursor]) {
+      chain.unshift(`<a href="?category=${cursor}">${categories[cursor].name}</a>`);
+    }
+    if (!chain.length) return '';
+    return `<nav class="breadcrumbs meta" aria-label="Путь в каталоге">${chain.join('<span aria-hidden="true">/</span>')}</nav>`;
+  }
+
+  const placeholder = '<span class="placeholder" aria-hidden="true"></span>';
+
+  function reviewCard({ product, count, review }) {
+    return `<article class="review-card" data-product="${product.id}" data-author="${review.author}">
+      <button type="button" class="quote" data-destination="review"><span class="quote-author">${review.author}</span><span class="quote-text">${review.text}</span></button>
+      <div class="review-product">
+        <button type="button" data-destination="product" aria-label="Открыть товар «${product.name}»">${placeholder}</button>
+        <div class="review-product-details">
+          <button type="button" class="product-name" data-destination="product" title="${product.name}"><span class="review-product-title">${product.name}</span></button>
+          <button type="button" class="rating" data-destination="reviews"><span aria-hidden="true">★</span> 5,0 · ${reviewCount(count)}</button>
+        </div>
+      </div>
+    </article>`;
+  }
+
+  function categoryPage(key) {
+    const category = categories[key];
+    const ids = productsIn(key);
+    const popular = popularReviews(ids);
+    document.title = `${category.name} | ВИМОС`;
+    return `<div class="page-placeholder catalog">Листинг товаров</div>
+      ${popular.length ? `<section class="section" aria-labelledby="popular"><h2 id="popular">Популярные отзывы</h2>
+        <div class="review-grid">${popular.map(reviewCard).join('')}</div></section>` : ''}
+      <div class="page-placeholder seo">SEO-текст</div>`;
+  }
+
+  const app = document.querySelector('#app');
+  app.innerHTML = categoryPage(categoryKey);
+  const dialog = document.querySelector('#link-info');
+  dialog.addEventListener('click', event => {
+    if (event.target !== dialog) return;
+    const { left, right, top, bottom } = dialog.getBoundingClientRect();
+    const outside = event.clientX < left || event.clientX > right ||
+      event.clientY < top || event.clientY > bottom;
+    if (outside) dialog.close();
+  });
+  app.addEventListener('click', event => {
+    const button = event.target.closest('button[data-destination]');
+    if (!button) return;
+    const card = button.closest('.review-card');
+    const item = byId.get(Number(card.dataset.product));
+    const destinations = {
+      product: `Фото и название ведут на страницу товара «${item.name}».`,
+      reviews: `Рейтинг и количество отзывов ведут в раздел «Отзывы» на странице товара «${item.name}».`,
+      review: `Текст и имя автора ведут к отзыву пользователя ${card.dataset.author} о товаре «${item.name}».`
+    };
+    dialog.querySelector('#link-description').textContent = destinations[button.dataset.destination];
+    dialog.showModal();
+  });
+</script>
+</body>
+</html>
