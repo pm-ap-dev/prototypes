@@ -1,0 +1,737 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Программа лояльности · Вариант 2 · Личный кабинет ВИМОС</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f5f5f5; color: #171717; font: 16px/1.5 system-ui, sans-serif; }
+  .wrap { max-width: 1160px; margin: auto; padding: 0 24px; }
+  .top { background: white; border-bottom: 1px solid #ccc; padding: 15px 0; }
+  .top .wrap { display: flex; flex-wrap: wrap; gap: 6px 20px; align-items: baseline; }
+  main.wrap { padding-top: 26px; padding-bottom: 36px; }
+  h1, h2, h3, p { margin: 0; }
+  h1 { font-size: clamp(26px, 5vw, 36px); line-height: 1.15; }
+  h2 { font-size: 23px; line-height: 1.25; }
+  h3 { font-size: 17px; line-height: 1.3; }
+  button, input { font: inherit; }
+  button { min-height: 44px; padding: 8px 14px; cursor: pointer; border: 1px solid #666; border-radius: 4px; background: white; color: #171717; }
+  button.primary { border-color: #222; background: #222; color: white; font-weight: 650; }
+  button.primary:hover { background: #444; }
+  button:disabled, button.primary:disabled { background: #e5e5e5; color: #555; border-color: #aaa; cursor: default; }
+  button.link { border: 0; background: transparent; padding-left: 0; padding-right: 0; text-align: left; }
+  a, button.link { text-decoration: none; }
+  :focus-visible { outline: 2px solid #171717; outline-offset: 3px; }
+  .muted { color: #555; }
+  .section { margin-top: 26px; }
+  .section > h2 { margin-bottom: 12px; }
+  .loyalty-summary, .tiers { display: grid; gap: 12px; }
+  .loyalty-summary { grid-auto-rows: minmax(360px, 1fr); }
+  .tiers { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .panel, .tier, .history { background: #fff; border: 1px solid #aaa; border-radius: 4px; }
+  .panel { padding: 18px; }
+  .stack { display: grid; gap: 8px; align-content: start; justify-items: start; }
+  .value { font-size: 32px; font-weight: 700; line-height: 1.2; }
+  .value small { font-size: 16px; }
+  .benefit-value { font-size: 64px; line-height: 1; }
+  .benefit-value small { font-size: 32px; }
+  .card-discount { line-height: 1.15; }
+  .card-discount + p { margin-top: 6px; }
+  progress { width: 100%; height: 12px; background: #ddd; border: 0; accent-color: #333; }
+  progress::-webkit-progress-bar { background: #ddd; }
+  progress::-webkit-progress-value { background: #333; }
+  progress::-moz-progress-bar { background: #333; }
+  .tier { display: grid; align-content: start; gap: 8px; padding: 10px 12px; }
+  .tiers { align-items: end; }
+  .tiers > .tier:nth-child(1) { min-height: calc(var(--reward-card-height, 0px) * 0.75); }
+  .tiers > .tier:nth-child(2) { min-height: calc(var(--reward-card-height, 0px) * 0.875); }
+  .tiers > .tier:nth-child(3) { min-height: var(--reward-card-height, 0px); }
+  .tier-range { font-size: 14px; }
+  .tier.current { border: 2px solid #222; padding: 9px 11px; background: #eee; }
+  .rewards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 12px; }
+  .rewards > article { min-width: 0; }
+  .reward-transfer { gap: 16px; }
+  .reward-transfer > .primary { justify-self: stretch; }
+  .transfer-help { font-size: 14px; line-height: 1.25; }
+  .reward-controls { display: none; }
+  .upcoming { background: #eee; border-color: #aaa; }
+  .tag { display: inline-block; font-size: 14px; font-weight: 650; border: 1px solid #888; border-radius: 4px; padding: 2px 8px; }
+  .history { list-style: none; margin: 0; padding: 0; }
+  .history li, .line { display: flex; justify-content: space-between; gap: 6px 16px; align-items: baseline; flex-wrap: wrap; }
+  .history li { padding: 12px 16px; }
+  .history small { display: block; }
+  footer { margin-top: 22px; display: flex; gap: 8px 20px; align-items: center; flex-wrap: wrap; }
+  dialog { width: min(560px, calc(100% - 24px)); max-height: calc(100dvh - 24px); padding: 20px; border: 1px solid #444; border-radius: 4px; color: inherit; overflow-wrap: anywhere; }
+  dialog::backdrop { background: #0008; }
+  .dialog-head { display: flex; justify-content: space-between; align-items: start; gap: 12px; margin-bottom: 16px; }
+  .close { min-width: 44px; padding: 4px; font-size: 22px; line-height: 1; }
+  .dialog-body, form { display: grid; gap: 12px; }
+  form input { width: 100%; padding: 9px 12px; min-height: 44px; border: 1px solid #666; border-radius: 4px; }
+  form input[aria-invalid="true"] { border: 2px solid #222; }
+  .estimate { background: #eee; padding: 12px; margin: 0; display: grid; gap: 6px; }
+  .estimate dd { margin: 0; font-weight: 650; }
+  .error { border-left: 3px solid #222; padding-left: 8px; font-weight: 600; }
+  .actions { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+  .employee { width: 100%; text-align: left; }
+  .employee small { display: block; }
+  [hidden] { display: none !important; }
+  @media (max-width: 620px) {
+    .wrap { padding-inline: 14px; }
+    .tier { padding: 8px; }
+    .tier.current { padding: 7px; }
+    .panel, dialog { padding: 14px; }
+  }
+  :root { color-scheme: light; }
+  body { display: flex; flex-direction: column; min-height: 100dvh; background: #fff; color: #0d0d0d; }
+  .wrap { max-width: 1008px; }
+  .top { border-color: #ededed; }
+  .top .wrap, .site-footer .wrap { position: relative; display: grid; place-items: center; min-height: 44px; }
+  .top strong, .site-footer strong { font-size: 15px; font-weight: 650; }
+  .site-footer a { position: absolute; right: 24px; }
+  main.wrap { padding-top: 40px; }
+  h1 { font-weight: 650; letter-spacing: -.035em; }
+  h2 { font-size: 20px; font-weight: 650; letter-spacing: -.02em; }
+  h3 { font-weight: 650; }
+  #loyalty-title { margin-bottom: 24px; }
+  .section { margin-top: 30px; }
+  .panel, .tier, .history { border-color: #e3e3e3; border-radius: 16px; }
+  .panel { padding: 20px; }
+  .stack { gap: 9px; }
+  .value { font-weight: 650; letter-spacing: -.03em; }
+  .value small { letter-spacing: normal; font-weight: 500; }
+  .tier { padding: 12px 14px; }
+  .tier.current { border: 1px solid #797979; padding: 12px 14px; background: #f7f7f7; }
+  .upcoming { background: #f7f7f7; }
+  .tag { border: 0; border-radius: 999px; background: #eaeaea; padding: 2px 9px; color: #414141; font-size: 13px; }
+  progress, progress::-webkit-progress-bar { border-radius: 999px; background: #ececec; }
+  progress { height: 8px; }
+  progress::-webkit-progress-value { border-radius: 999px; }
+  progress::-moz-progress-bar { border-radius: 999px; }
+  button { border-color: #d6d6d6; border-radius: 999px; padding-inline: 16px; font-weight: 550; }
+  button.primary { background: #0d0d0d; border-color: #0d0d0d; font-weight: 600; }
+  button.primary:hover { background: #333; }
+  button.link { border-radius: 4px; font-weight: 500; }
+  button.link:hover { color: #4b4b4b; }
+  .history li + li { border-color: #ededed; }
+  .history small { color: #555; }
+  dialog { border: 1px solid #e3e3e3; border-radius: 24px; padding: 24px; box-shadow: 0 12px 48px #0002; }
+  dialog::backdrop { background: #0005; }
+  .dialog-head { align-items: center; }
+  .close { border: 0; }
+  .employee { border-radius: 14px; }
+  form input { border-color: #9a9a9a; border-radius: 12px; }
+  .estimate { background: #f5f5f5; border-radius: 14px; padding: 14px; }
+  @media (max-width: 620px) {
+    main.wrap { padding-top: 26px; }
+    .panel, dialog { padding: 16px; }
+    .tier, .tier.current { padding: 8px; }
+  }
+  .accrual-table { width: 100%; border-collapse: collapse; text-align: left; }
+  .accrual-table caption { color: #555; text-align: left; margin-bottom: 8px; }
+  .accrual-table th, .accrual-table td { padding: 8px; border-bottom: 1px solid #e3e3e3; }
+  .accrual-table th { background: #f5f5f5; }
+  .history-filters { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .history-filters button[aria-pressed="true"] { background: #e7e7e7; border-color: #e7e7e7; color: #141414; }
+  .history li:not([hidden]) ~ li:not([hidden]) { border-top: 1px solid #ededed; }
+  .benefit { display: flex; flex-direction: column; gap: 12px; }
+  .benefit-with-icon { position: relative; isolation: isolate; overflow: hidden; }
+  .benefit-icon {
+    position: absolute;
+    z-index: -1;
+    inset-block-start: -72px;
+    inset-inline-end: -72px;
+    color: #efefef;
+    font-size: 336px;
+    font-weight: 700;
+    line-height: 1;
+    pointer-events: none;
+  }
+  .points-icon {
+    display: grid;
+    place-items: center;
+    inset-block-start: -84px;
+    inline-size: 264px;
+    block-size: 264px;
+    border: 18px solid currentColor;
+    border-radius: 50%;
+    font-size: 150px;
+  }
+  .benefit-help { margin-top: auto; padding-top: 4px; border-top: 1px solid #e3e3e3; }
+  .benefit-help .link { display: inline-flex; align-items: baseline; gap: 6px; color: #555; font-size: 14px; }
+  .top .wrap, .account-shell, .site-footer .wrap { max-width: 1312px; margin-inline: auto; }
+  .account-shell { flex: 1; width: 100%; display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 32px; align-items: start; padding: 32px 24px 0; }
+  .account-menu { display: contents; }
+  .account-menu-toggle { display: none; }
+  .account-nav { position: sticky; top: 18px; min-width: 0; padding: 12px; background: #f7f7f7; border: 1px solid #e3e3e3; border-radius: 16px; }
+  .account-nav-inner { display: flex; flex-direction: column; gap: 4px; }
+  .account-identity { display: grid; gap: 2px; padding: 8px 12px; }
+  .account-identity .muted { font-size: 13px; }
+  .account-nav button { width: 100%; min-height: 44px; padding: 10px 12px; text-align: left; white-space: nowrap; border: 0; border-radius: 10px; font-size: 15px; background: transparent; }
+  .account-nav .account-favorites { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .account-count { min-width: 24px; padding: 2px 6px; border-radius: 999px; background: #e3e3e3; color: #333; font-size: 13px; text-align: center; }
+  .account-nav button[aria-current="page"] { color: #141414; background: #e7e7e7; font-weight: 650; }
+  .account-nav-divider { margin: 4px 0; border: 0; border-top: 1px solid #e3e3e3; }
+  .account-shell main.wrap { width: 100%; min-width: 0; margin: 0; padding: 0 0 36px; }
+  .site-footer { display: block; margin: 0; padding: 14px 0; background: #f7f7f7; border-top: 1px solid #e3e3e3; }
+  .site-footer a { display: inline-flex; align-items: center; min-height: 44px; color: #444; }
+  .account-placeholder { margin-top: 20px; }
+  .account-placeholder ul { margin: 0; padding-left: 20px; }
+  @media (max-width: 900px) {
+    .account-shell { display: block; padding-top: 24px; }
+    .rewards, .tiers { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: min(86%, 340px); overflow-x: auto; scroll-snap-type: x mandatory; padding: 4px; }
+    .rewards > article, .tiers > .tier { scroll-snap-align: start; scroll-margin-inline-start: 4px; }
+    .reward-controls { display: flex; justify-content: flex-end; gap: 8px; margin-bottom: 6px; }
+    .reward-controls button { min-width: 44px; padding: 4px; }
+    .account-menu { display: block; position: sticky; top: 0; z-index: 2; padding: 8px 0; margin-bottom: 8px; background: #fff; }
+    #history-heading, #loyalty-title, #account-section-title { scroll-margin-top: 68px; }
+    .account-menu-toggle { display: flex; width: 100%; align-items: center; justify-content: center; gap: 8px; }
+    .account-menu-toggle svg { width: 18px; height: 18px; flex: none; }
+    .account-nav { display: none; }
+    .account-nav[data-expanded="true"] { display: block; position: static; width: 100%; max-height: min(55dvh, 480px); overflow: auto; margin-top: 8px; }
+  }
+  @media (max-width: 900px) and (prefers-reduced-motion: no-preference) {
+    .rewards, .tiers { scroll-behavior: smooth; }
+  }
+  @media (max-width: 620px) {
+    .account-shell { padding-inline: 14px; }
+    .site-footer a { right: 14px; }
+  }
+</style>
+</head>
+<body>
+<header class="top" id="page-top" tabindex="-1">
+  <div class="wrap">
+    <strong>Шапка</strong>
+  </div>
+</header>
+<div class="account-shell">
+  <div class="account-menu">
+    <button type="button" class="account-menu-toggle" id="account-menu-toggle" aria-expanded="false" aria-controls="account-nav">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false">
+        <path d="M4 6h16M4 12h16M4 18h16"/>
+      </svg>
+      Меню
+    </button>
+    <nav class="account-nav" id="account-nav" aria-label="Разделы личного кабинета">
+      <div class="account-nav-inner">
+        <div class="account-identity">
+          <strong>ООО «СТАТУС ТЕСТ»</strong>
+          <span class="muted">Карта <strong>1479017</strong></span>
+          <span class="muted">Сальдо <strong>100&nbsp;000&nbsp;р.</strong></span>
+        </div>
+        <hr class="account-nav-divider" aria-hidden="true">
+        <button type="button" data-account-section="profile">Профиль</button>
+        <button type="button" data-account-section="loyalty" aria-current="page">Программа лояльности</button>
+        <button type="button" data-account-section="orders">Заказы</button>
+        <button type="button" data-account-section="payments">Взаиморасчеты</button>
+        <button type="button" data-account-section="documents">Документы</button>
+        <button type="button" class="account-favorites" data-account-section="favorites">
+          <span data-section-label>Избранное</span>
+          <span class="account-count" id="favorites-count"></span>
+        </button>
+        <button type="button" data-account-section="addresses">Адреса доставок</button>
+        <button type="button" data-account-section="notifications">Уведомления</button>
+        <hr class="account-nav-divider" aria-hidden="true">
+        <button type="button" data-account-section="returns">Обмен, возврат и ремонт</button>
+        <button type="button" data-account-section="feedback">Обратная связь</button>
+        <button type="button" data-account-section="help">Полезная информация</button>
+        <hr class="account-nav-divider" aria-hidden="true">
+        <button type="button" id="account-exit">Выйти</button>
+      </div>
+    </nav>
+  </div>
+  <main class="wrap">
+    <div id="account-loyalty">
+      <h1 tabindex="-1" id="loyalty-title">Программа лояльности</h1>
+
+      <div class="loyalty-summary">
+        <section class="panel benefit benefit-with-icon" aria-labelledby="discount-heading">
+          <span class="benefit-icon" aria-hidden="true">%</span>
+          <div class="stack">
+            <div class="card-discount">
+              <h2 class="value benefit-value" id="discount-heading"><span id="current-discount">3%</span> <small>скидка</small></h2>
+              <p>Карта <strong>1479017</strong></p>
+            </div>
+            <p class="muted">Оборот за последние 12 месяцев <strong id="discount-turnover"></strong></p>
+          </div>
+          <div>
+            <div class="reward-controls" role="group" aria-label="Листать уровни скидки">
+              <button type="button" id="discount-prev" aria-label="Предыдущий уровень скидки" aria-controls="discount-tiers" disabled>‹</button>
+              <button type="button" id="discount-next" aria-label="Следующий уровень скидки" aria-controls="discount-tiers">›</button>
+            </div>
+            <div class="tiers" id="discount-tiers"></div>
+          </div>
+          <footer class="benefit-help">
+            <button type="button" class="link" data-info="discount"><span aria-hidden="true">ⓘ</span> Условия</button>
+          </footer>
+        </section>
+        <section class="panel benefit benefit-with-icon" aria-label="Баллы">
+          <span class="benefit-icon points-icon" aria-hidden="true">★</span>
+          <div class="stack">
+            <p class="value benefit-value"><span id="balance">8 700</span> <small>баллов</small></p>
+            <p class="muted">Оборот с начала действия программы <span id="total-turnover"></span></p>
+          </div>
+          <section aria-label="Варианты обмена баллов">
+            <div class="reward-controls" role="group" aria-label="Листать варианты обмена">
+              <button type="button" id="rewards-prev" aria-label="Предыдущий вариант" aria-controls="rewards-track" disabled>‹</button>
+              <button type="button" id="rewards-next" aria-label="Следующий вариант" aria-controls="rewards-track">›</button>
+            </div>
+            <div class="rewards" id="rewards-track">
+              <article class="panel stack reward-transfer">
+                <h3>Бонусы на карту физического лица</h3>
+                <button id="start" class="primary" aria-describedby="transfer-help">Обменять баллы</button>
+                <div class="transfer-help muted" id="transfer-help">
+                  <p>1 балл = 1,3 бонуса</p>
+                  <p id="all-preview">8 700 баллов = 11 310 бонусов</p>
+                </div>
+              </article>
+              <article class="panel stack upcoming">
+                <h3>Карты других магазинов · Giftery</h3>
+                <span class="tag">Скоро</span>
+              </article>
+              <article class="panel stack upcoming">
+                <h3>Подарки ВИМОС</h3>
+                <span class="tag">Скоро</span>
+              </article>
+            </div>
+          </section>
+          <footer class="benefit-help">
+            <button type="button" class="link" data-info="accrual"><span aria-hidden="true">ⓘ</span> Условия</button>
+          </footer>
+        </section>
+      </div>
+
+      <section class="section" aria-labelledby="history-heading">
+        <h2 id="history-heading">История</h2>
+        <div class="history-filters" role="group" aria-label="Вид операции">
+          <button type="button" data-history-filter="all" aria-pressed="true" aria-controls="history">Все</button>
+          <button type="button" data-history-filter="accrual" aria-pressed="false" aria-controls="history">Начисления</button>
+          <button type="button" data-history-filter="debit" aria-pressed="false" aria-controls="history">Списания</button>
+        </div>
+        <ol class="history" id="history">
+          <li data-operation="accrual"><div><strong>Заказ № VM000001</strong><small>28 октября · Начислено</small></div><strong>+1 100 баллов</strong></li>
+          <li data-operation="debit"><div><strong>Перевод · Иванов Иван Иванович</strong><small>Карта ВИМОС •••• 1042 · 25 октября · Выполнено</small></div><strong>−2 000 баллов</strong></li>
+        </ol>
+        <p id="history-empty" role="status" hidden>Операций этого вида пока нет.</p>
+      </section>
+
+      <footer>
+        <p class="muted">Демонстрационные данные. Переводы здесь имитируются.</p>
+        <button id="reset">Сбросить демонстрацию</button>
+        <span id="reset-status" role="status"></span>
+      </footer>
+    </div>
+    <div id="account-section" hidden>
+      <h1 tabindex="-1" id="account-section-title"></h1>
+      <div class="panel stack account-placeholder">
+        <p class="muted">Демонстрационный раздел.</p>
+        <ul id="account-section-items"></ul>
+      </div>
+    </div>
+  </main>
+</div>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <strong>Подвал</strong>
+    <a href="#page-top">Наверх</a>
+  </div>
+</footer>
+
+<dialog id="dialog" aria-labelledby="dialog-title">
+  <div class="dialog-head">
+    <h2 id="dialog-title" tabindex="-1"></h2>
+    <button id="close" class="close" aria-label="Закрыть">×</button>
+  </div>
+  <div id="dialog-body" class="dialog-body"></div>
+</dialog>
+
+<template id="amount-template">
+  <p>Шаг 2 из 2 · Сумма перевода</p>
+  <p><strong id="recipient"></strong><br><span id="recipient-card" class="muted"></span></p>
+  <form novalidate>
+    <label for="points">Количество баллов для перевода</label>
+    <input id="points" type="text" inputmode="decimal" autocomplete="off" required
+      aria-describedby="available amount-error">
+    <div class="line"><span id="available"></span><button type="button" class="link" id="all">Перевести все</button></div>
+    <p id="amount-error" class="error" role="alert" hidden></p>
+    <dl class="estimate" aria-live="polite" aria-atomic="true">
+      <div class="line"><dt>Курс обмена</dt><dd>1 балл = 1,3 бонуса</dd></div>
+      <div class="line"><dt>К начислению получателю, бонусов</dt><dd id="bonuses">–</dd></div>
+      <div class="line"><dt>Останется, баллов</dt><dd id="remaining"></dd></div>
+    </dl>
+    <div class="actions">
+      <button type="button" id="back">Назад к получателям</button>
+      <button class="primary" type="submit">Подтвердить перевод</button>
+    </div>
+  </form>
+</template>
+
+<script>
+  const byId = id => document.getElementById(id);
+  const dialog = byId('dialog');
+  const dialogTitle = byId('dialog-title');
+  const body = byId('dialog-body');
+  const start = byId('start');
+  const historyList = byId('history');
+  const historyFilters = document.querySelectorAll('[data-history-filter]');
+  let historyFilter = 'all';
+  const format = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 3 });
+  const pointsText = units => format.format(units / 100);
+  const bonusText = units => format.format(units * 13 / 1000);
+  const initialBalance = 870000; // Баланс хранится в сотых долях балла.
+  let balance = initialBalance;
+  let amountDraft = '';
+  let opener = null;
+
+  const organizationId = 1479017;
+  const individuals = [
+    { name: 'Иванов Иван Иванович', card: '•••• 1042', organizationId },
+    { name: 'Петров Петр Петрович', card: '•••• 2087', organizationId },
+    { name: 'Смирнова Анна Сергеевна', card: '•••• 3156', organizationId },
+    { name: 'Соколов Павел Андреевич', card: '•••• 4291', organizationId: 1479018 }
+  ];
+  const recipients = individuals.filter(person => person.organizationId === organizationId && person.card);
+
+  // Нижняя граница включена, верхняя исключена.
+  const accrualBands = [
+    { from: 0, to: 100000, rate: 100 },
+    { from: 100000, to: 200000, rate: 105 },
+    { from: 200000, to: 300000, rate: 107 },
+    { from: 300000, to: 600000, rate: 108 }
+  ];
+  const totalTurnover = 290000;
+  const rubles = value => format.format(value) + ' ₽';
+  const discountTiers = [
+    { from: 0, percent: 3, name: 'Старт' },
+    { from: 300000, percent: 5, name: 'Партнер' },
+    { from: 1000000, percent: 7, name: 'Премиум' }
+  ];
+  const demoDiscountTurnover = 250000;
+
+  function renderDiscount(turnover) {
+    const active = discountTiers.findLast(tier => turnover >= tier.from);
+    byId('current-discount').textContent = active.percent + '%';
+    byId('discount-turnover').textContent = rubles(turnover);
+
+    const tierCards = discountTiers.map((tier, index) => {
+      const current = tier === active;
+      const upperLimit = discountTiers[index + 1]?.from;
+      const card = element('div', '');
+      card.className = current ? 'tier current' : 'tier';
+      if (current) card.setAttribute('aria-current', 'true');
+      let range = 'от ' + rubles(tier.from);
+      if (!tier.from) range = 'до ' + rubles(upperLimit - 1);
+      else if (upperLimit) range = 'от ' + format.format(tier.from) + ' до ' + rubles(upperLimit - 1);
+      const rangeLabel = element('p', range);
+      rangeLabel.className = 'tier-range muted';
+      card.append(element('h3', tier.percent + '% · ' + tier.name), rangeLabel);
+      if (turnover < tier.from) {
+        const progress = element('progress', '');
+        progress.max = tier.from;
+        progress.value = turnover;
+        progress.setAttribute('aria-label', 'Оборот до скидки ' + tier.percent + '%');
+        card.append(element('p', 'Осталось ' + rubles(tier.from - turnover)), progress);
+      }
+      return card;
+    });
+    byId('discount-tiers').replaceChildren(...tierCards);
+  }
+
+  renderDiscount(demoDiscountTurnover);
+
+  const percent = rate => format.format(rate / 100) + '%';
+  byId('total-turnover').textContent = rubles(totalTurnover);
+
+  const info = {
+    discount: {
+      title: 'Как действует скидка',
+      paragraphs: [
+        'Скидка зависит от оборота по карте организации за последние 12 месяцев.',
+        'Когда покупки выходят за пределы этого периода, оборот и скидка могут снизиться. При возврате товаров оборот корректируется.',
+        'Для акционных товаров, распродаж, услуг и доставки могут действовать ограничения. Из доступных скидок применяется наибольшая.'
+      ]
+    },
+    accrual: {
+      title: 'Как начисляются баллы',
+      paragraphs: [
+        'Баллы рассчитываются от суммы выкупленных товаров по карте организации и начисляются через три дня после отгрузки выполненного заказа.',
+        'Оборот представляет собой сумму всех заказов юридического лица. Он всегда не меньше оборота за последние 12 месяцев.',
+        'Баллы за заказ = сумма заказа × коэффициент. Коэффициент для конкретного заказа определяется по обороту до этого заказа.',
+        'Коэффициент рассчитывается отдельно от скидки на товары.',
+        'Обмен баллов уменьшает баланс баллов. Баллы сохраняются при смене календарного года.',
+        'Перевод доступен на карты физических лиц, привязанных к вашей организации.',
+        'Баллы нельзя использовать для прямой оплаты заказов юридического лица.'
+      ]
+    }
+  };
+
+  function show(title, ...nodes) {
+    dialogTitle.textContent = title;
+    body.replaceChildren(...nodes);
+    if (!dialog.open) {
+      dialog.showModal();
+    }
+    dialog.scrollTop = 0;
+    dialogTitle.focus({ preventScroll: true });
+  }
+
+  function element(tag, value) {
+    const node = document.createElement(tag);
+    node.textContent = value;
+    return node;
+  }
+
+  function filterHistory(filter) {
+    historyFilter = filter;
+    historyFilters.forEach(button => {
+      button.setAttribute('aria-pressed', String(button.dataset.historyFilter === filter));
+    });
+    let hasRows = false;
+    for (const row of historyList.children) {
+      const matches = filter === 'all' || row.dataset.operation === filter;
+      row.hidden = !matches;
+      hasRows ||= !row.hidden;
+    }
+    historyList.hidden = !hasRows;
+    byId('history-empty').hidden = hasRows;
+  }
+
+  historyFilters.forEach(button => {
+    button.addEventListener('click', () => filterHistory(button.dataset.historyFilter));
+  });
+
+  function updateBalance() {
+    byId('balance').textContent = pointsText(balance);
+    byId('all-preview').textContent = balance
+      ? pointsText(balance) + ' баллов = ' + bonusText(balance) + ' бонусов'
+      : 'Перевод станет доступен после начисления баллов.';
+    start.disabled = balance === 0;
+  }
+
+  function showRecipients(selected) {
+    if (!recipients.length) {
+      show('Перевод недоступен', element('p', 'У организации нет привязанных физических лиц с картой ВИМОС.'));
+      return;
+    }
+    const buttons = recipients.map(person => {
+      const button = element('button', '');
+      button.className = 'employee';
+      button.append(element('strong', person.name), element('small', 'Карта ВИМОС ' + person.card));
+      button.addEventListener('click', () => showAmount(person));
+      return button;
+    });
+    show('Выберите получателя', element('p', 'Шаг 1 из 2 · Получатель'), ...buttons);
+    if (selected) buttons[recipients.indexOf(selected)].focus();
+  }
+
+  function showAmount(person) {
+    if (!recipients.includes(person)) return;
+    show('Перевод на карту физического лица', byId('amount-template').content.cloneNode(true));
+    byId('recipient').textContent = person.name;
+    byId('recipient-card').textContent = 'Карта ВИМОС ' + person.card;
+    byId('available').textContent = 'Доступно ' + pointsText(balance) + ' баллов';
+    const input = byId('points');
+    const error = byId('amount-error');
+    input.value = amountDraft;
+
+    function validate(requireValue = false) {
+      const raw = input.value.replace(/\s/g, '').replace(',', '.');
+      const units = Math.round(Number(raw) * 100);
+      let message = '';
+      if (!raw) {
+        if (requireValue) message = 'Введите количество баллов.';
+      } else if (!/^\d+(?:\.\d{1,2})?$/.test(raw)) {
+        message = 'Введите число с точностью до двух знаков после запятой.';
+      } else if (units <= 0) {
+        message = 'Введите количество баллов больше нуля.';
+      } else if (units > balance) {
+        message = 'Недостаточно баллов. Доступно ' + pointsText(balance) + '.';
+      }
+      const valid = raw !== '' && !message;
+      error.hidden = !message;
+      if (error.textContent !== message) error.textContent = message;
+      input.setAttribute('aria-invalid', String(Boolean(message)));
+      byId('bonuses').textContent = valid ? bonusText(units) : '–';
+      byId('remaining').textContent = pointsText(valid ? balance - units : balance);
+      return valid ? units : null;
+    }
+
+    input.addEventListener('input', () => {
+      amountDraft = input.value;
+      validate();
+    });
+    byId('all').addEventListener('click', () => {
+      input.value = pointsText(balance);
+      amountDraft = input.value;
+      validate();
+      input.focus();
+    });
+    byId('back').addEventListener('click', () => showRecipients(person));
+    input.form.addEventListener('submit', event => {
+      event.preventDefault();
+      if (!recipients.includes(person)) return;
+      const units = validate(true);
+      if (units === null) {
+        input.focus();
+        return;
+      }
+      balance -= units;
+      amountDraft = '';
+      updateBalance();
+      const description = document.createElement('div');
+      description.append(element('strong', 'Перевод · ' + person.name),
+        element('small', 'Карта ВИМОС ' + person.card + ' · Демонстрационная операция · Выполнено'));
+      const row = element('li', '');
+      row.dataset.demo = 'true';
+      row.dataset.operation = 'debit';
+      row.append(description, element('strong', '−' + pointsText(units) + ' баллов'));
+      historyList.prepend(row);
+      filterHistory(historyFilter);
+      const done = element('button', 'Готово');
+      done.className = 'primary';
+      done.addEventListener('click', () => dialog.close());
+      show('Перевод выполнен',
+        element('p', person.name + ' · карта ' + person.card),
+        element('p', 'Получателю начислено ' + bonusText(units) + ' бонусов. Списано ' + pointsText(units) + ' баллов.'),
+        element('p', 'Демонстрационный перевод. Остаток ' + pointsText(balance) + ' баллов.'), done);
+    });
+    validate();
+  }
+
+  start.addEventListener('click', () => {
+    opener = start;
+    showRecipients();
+  });
+  const rewardsTrack = byId('rewards-track');
+  function setupCarousel(track, previous, next) {
+    function updateControls() {
+      previous.disabled = track.scrollLeft <= 1;
+      next.disabled = track.scrollLeft + track.clientWidth >= track.scrollWidth - 1;
+    }
+
+    for (const [button, direction] of [[previous, -1], [next, 1]]) {
+      button.addEventListener('click', () => {
+        const first = track.children[0].getBoundingClientRect();
+        const second = track.children[1].getBoundingClientRect();
+        track.scrollBy({ left: direction * (second.left - first.left) });
+      });
+    }
+    track.addEventListener('scroll', updateControls, { passive: true });
+    new ResizeObserver(updateControls).observe(track);
+  }
+
+  setupCarousel(rewardsTrack, byId('rewards-prev'), byId('rewards-next'));
+  setupCarousel(byId('discount-tiers'), byId('discount-prev'), byId('discount-next'));
+  const loyaltySummary = rewardsTrack.closest('.loyalty-summary');
+  const firstReward = rewardsTrack.firstElementChild;
+  const rewardResizeObserver = new ResizeObserver(entries => {
+    const height = entries[0].borderBoxSize[0].blockSize;
+    if (height > 0) loyaltySummary.style.setProperty('--reward-card-height', height + 'px');
+  });
+  rewardResizeObserver.observe(firstReward, { box: 'border-box' });
+
+  const accountSections = {
+    profile: ['Информация о компании', 'Реквизиты', 'Контакты'],
+    addresses: ['Сохраненные адреса доставок'],
+    orders: ['Информация о заказах'],
+    payments: ['Информация по оплатам'],
+    documents: ['Счета на оплату', 'УПД', 'Акты сверки'],
+    favorites: ['Краска интерьерная 2,5 л', 'Грунтовка 5 л', 'Валик малярный 180 мм'],
+    notifications: ['Настройка уведомлений'],
+    returns: ['Условия обмена, возврата и ремонта'],
+    feedback: ['Каналы обратной связи'],
+    help: ['Справочные материалы']
+  };
+  const favoritesCount = byId('favorites-count');
+  favoritesCount.textContent = format.format(accountSections.favorites.length);
+  favoritesCount.setAttribute('aria-label', 'Товаров в избранном ' + favoritesCount.textContent);
+
+  const nav = byId('account-nav');
+  const menuToggle = byId('account-menu-toggle');
+  const sectionButtons = nav.querySelectorAll('[data-account-section]');
+
+  function setAccountMenu(expanded) {
+    menuToggle.setAttribute('aria-expanded', String(expanded));
+    nav.dataset.expanded = String(expanded);
+  }
+
+  menuToggle.addEventListener('click', () => setAccountMenu(nav.dataset.expanded !== 'true'));
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !dialog.open && menuToggle.offsetWidth && nav.dataset.expanded === 'true') {
+      setAccountMenu(false);
+      menuToggle.focus();
+    }
+  });
+
+  sectionButtons.forEach(button => button.addEventListener('click', () => {
+    sectionButtons.forEach(item => item.removeAttribute('aria-current'));
+    button.setAttribute('aria-current', 'page');
+    const section = button.dataset.accountSection;
+    const loyalty = section === 'loyalty';
+    byId('account-loyalty').hidden = !loyalty;
+    byId('account-section').hidden = loyalty;
+    const title = byId(loyalty ? 'loyalty-title' : 'account-section-title');
+    if (!loyalty) {
+      title.textContent = button.querySelector('[data-section-label]')?.textContent ?? button.textContent;
+      byId('account-section-items').replaceChildren(
+        ...accountSections[section].map(item => element('li', item)));
+    }
+    setAccountMenu(false);
+    title.focus();
+    title.scrollIntoView({ block: 'nearest' });
+  }));
+
+  byId('account-exit').addEventListener('click', () => {
+    opener = byId('account-exit');
+    show('Выйти из личного кабинета', element('p', 'Выход из аккаунта имитируется в прототипе.'));
+  });
+
+  document.querySelectorAll('[data-info]').forEach(button => {
+    button.addEventListener('click', () => {
+      opener = button;
+      const detail = info[button.dataset.info];
+      const nodes = detail.paragraphs.map(paragraph => element('p', paragraph));
+      if (button.dataset.info === 'accrual') {
+        const heading = element('h3', 'Шкала начисления');
+        const table = document.createElement('table');
+        table.className = 'accrual-table';
+        table.createCaption().textContent =
+          'Сумма заказа в шкале означает оборот юридического лица до заказа, для которого начисляются баллы. Текущий заказ входит только в расчет баллов.';
+        const header = table.createTHead().insertRow();
+        for (const label of ['Сумма заказа', 'Коэффициент']) {
+          const cell = element('th', label);
+          cell.scope = 'col';
+          header.append(cell);
+        }
+        const rows = table.createTBody();
+        for (const tier of accrualBands) {
+          const row = rows.insertRow();
+          const range = tier.from ? 'От ' + rubles(tier.from) + ' до ' : 'До ';
+          row.insertCell().textContent = range + rubles(tier.to);
+          row.insertCell().textContent = percent(tier.rate);
+        }
+        nodes.splice(1, 0, heading, table,
+          element('p', 'Нижняя граница диапазона включена, верхняя исключена. Для суммы от 600 000 ₽ коэффициент пока не задан.'));
+      }
+      show(detail.title, ...nodes);
+    });
+  });
+  byId('close').addEventListener('click', () => dialog.close());
+  dialog.addEventListener('close', () => {
+    amountDraft = '';
+    if (opener?.disabled) byId('reset').focus();
+    else opener?.focus();
+  });
+  byId('reset').addEventListener('click', () => {
+    balance = initialBalance;
+    amountDraft = '';
+    historyList.querySelectorAll('[data-demo]').forEach(row => row.remove());
+    filterHistory('all');
+    updateBalance();
+    byId('reset-status').textContent = 'Исходный баланс восстановлен.';
+  });
+</script>
+</body>
+</html>
