@@ -27,7 +27,7 @@
   .section { margin-top: 26px; }
   .section > h2 { margin-bottom: 12px; }
   .loyalty-summary, .tiers { display: grid; gap: 12px; }
-  .loyalty-summary { grid-auto-rows: minmax(360px, 1fr); }
+  .loyalty-summary { grid-template-columns: minmax(0, 1fr); grid-auto-rows: minmax(360px, auto); }
   .tiers { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .panel, .tier, .history { background: #fff; border: 1px solid #aaa; border-radius: 4px; }
   .panel { padding: 18px; }
@@ -197,6 +197,69 @@
     .account-shell { padding-inline: 14px; }
     .site-footer a { right: 14px; }
   }
+
+  /* Программа лояльности ВИМОС Бизнес */
+  .discount-panel {
+    color: white; border: 0; min-width: 0;
+    background: linear-gradient(121deg, transparent 56%, #08744855 56% 64%, transparent 64% 79%, #23864988 79% 87%, transparent 87%),
+                linear-gradient(110deg, #003a2c, #005335);
+  }
+  .discount-panel .stack { width: 100%; }
+  .discount-panel .stack .muted { color: #d6ede3; }
+  #discount-turnover { color: white; white-space: nowrap; }
+  #discount-heading { display: flex; align-items: center; gap: 14px; font-weight: 800; }
+  #discount-heading small {
+    display: inline-block; padding: 3px 11px 5px; background: #ffbf00; color: #182b26;
+    transform: skew(-10deg); border-radius: 4px; font-size: 24px; font-weight: 800;
+  }
+  .discount-panel .benefit-help { border-color: #ffffff40; }
+  .discount-panel .benefit-help .link { color: white; }
+  .discount-panel .benefit-help .link:hover { color: #ffcf38; background: transparent; }
+  .discount-panel button:focus-visible { outline: 3px solid #ffcf38; outline-offset: 2px; }
+  #discount-tiers { align-items: stretch; padding-block: 30px 9px; }
+  #discount-tiers .tier {
+    --paper: #ffeddd; --ink: #512415; --metal: #ac653e; --light: #ffdbb4;
+    position: relative; min-height: 0; border: 0; border-radius: 14px;
+    padding: 30px 10px 18px; gap: 6px; justify-items: center; text-align: center;
+    color: var(--ink); background: var(--paper); font-size: 14px; line-height: 1.35;
+  }
+  #discount-tiers .tier:nth-child(2) {
+    --paper: #e8eaed; --ink: #282d35; --metal: #838b95; --light: #fff;
+  }
+  #discount-tiers .tier:nth-child(3) {
+    --paper: #ffedc3; --ink: #062c48; --metal: #ba7b13; --light: #fff0a8;
+  }
+  #discount-tiers .tier::after {
+    content: ""; position: absolute; inset: auto 0 0; height: 7px; border-radius: 0 0 14px 14px;
+    background: linear-gradient(105deg, var(--metal), var(--light) 36%, var(--metal) 76%);
+  }
+  .tier-medal {
+    position: absolute; top: -23px; left: calc(50% - 23px); width: 46px; height: 46px;
+    display: flex; align-items: center; justify-content: center; border-radius: 50%;
+    background: linear-gradient(145deg, var(--light), var(--metal) 78%);
+    box-shadow: inset 0 0 0 2px #0002, inset 0 3px 3px #fff9, 0 3px 5px #0003;
+  }
+  .tier-medal i {
+    width: 12px; height: 14px; clip-path: polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);
+    background: conic-gradient(from 60deg, #0004 120deg, #0002 120deg 240deg, #fff6 240deg);
+  }
+  #discount-tiers h3 { font-size: 19px; font-weight: 750; }
+  #discount-tiers .tier-range { color: inherit; font-size: 13px; }
+  .tier-percent { font-size: 42px; letter-spacing: -.05em; line-height: 1.1; }
+  .tier-status { padding: 3px 12px; border-radius: 20px; color: white; background: #005336; font-weight: 650; }
+  #discount-tiers progress { width: 88%; height: 7px; background: #0002; accent-color: #00613e; }
+  #discount-tiers progress::-webkit-progress-bar { background: transparent; }
+  #discount-tiers progress::-webkit-progress-value { background: #00613e; }
+  #discount-tiers progress::-moz-progress-bar { background: #00613e; }
+  @media (min-width: 901px) {
+    .discount-panel .stack { grid-template-columns: auto 1fr; align-items: center; }
+    .discount-panel .stack .muted { text-align: right; justify-self: end; }
+    #discount-turnover { display: block; font-size: 23px; }
+  }
+  @media (max-width: 900px) {
+    .discount-panel .reward-controls { margin-bottom: 0; }
+    #discount-tiers { scrollbar-width: thin; scrollbar-color: #ffffff66 transparent; }
+  }
 </style>
 </head>
 <body>
@@ -246,8 +309,7 @@
       <h1 tabindex="-1" id="loyalty-title">Программа лояльности</h1>
 
       <div class="loyalty-summary">
-        <section class="panel benefit benefit-with-icon" aria-labelledby="discount-heading">
-          <span class="benefit-icon" aria-hidden="true">%</span>
+        <section class="panel benefit benefit-with-icon discount-panel" aria-labelledby="discount-heading">
           <div class="stack">
             <div class="card-discount">
               <h2 class="value benefit-value" id="discount-heading"><span id="current-discount">3%</span> <small>скидка</small></h2>
@@ -426,7 +488,18 @@
       else if (upperLimit) range = 'от ' + format.format(tier.from) + ' до ' + rubles(upperLimit - 1);
       const rangeLabel = element('p', range);
       rangeLabel.className = 'tier-range muted';
-      card.append(element('h3', tier.percent + '% · ' + tier.name), rangeLabel);
+      const medal = element('span', '');
+      medal.className = 'tier-medal';
+      medal.setAttribute('aria-hidden', 'true');
+      for (let n = 0; n <= index; n++) medal.append(element('i', ''));
+      const rate = element('strong', tier.percent + '%');
+      rate.className = 'tier-percent';
+      card.append(medal, element('h3', tier.name), rate, rangeLabel);
+      if (current) {
+        const status = element('span', 'Ваш уровень');
+        status.className = 'tier-status';
+        card.append(status);
+      }
       if (turnover < tier.from) {
         const progress = element('progress', '');
         progress.max = tier.from;
