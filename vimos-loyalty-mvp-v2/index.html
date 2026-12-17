@@ -759,7 +759,7 @@
     opener = event.currentTarget;
     const form = element('form','');
     form.innerHTML = '<label for="sum">Сумма, р.</label><input id="sum" inputmode="numeric" autocomplete="off" placeholder="1 000" aria-describedby="hint"><small id="hint" aria-live="polite">Укажите сумму в целых рублях от 1 р.</small><button class="primary" disabled>Сформировать счет</button>';
-    show('Пополнение', form);
+    show('Внести аванс', form);
     const input = byId('sum');
     const submit = form.querySelector('button');
     const digits = () => input.value.replace(/[ \u00a0\u202f]/g,'');
