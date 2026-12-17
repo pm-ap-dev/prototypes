@@ -243,6 +243,7 @@
         <hr class="account-nav-divider" aria-hidden="true">
         <button type="button" data-account-section="profile">Профиль</button>
         <button type="button" data-account-section="loyalty" aria-current="page">Программа лояльности</button>
+        <button type="button" id="gift-card" aria-haspopup="dialog">Купить подарочную карту</button>
         <button type="button" data-account-section="orders">Заказы</button>
         <button type="button" data-account-section="payments">Взаиморасчеты</button>
         <button type="button" data-account-section="documents">Документы</button>
@@ -823,6 +824,11 @@
     title.focus();
     title.scrollIntoView({ block: 'nearest' });
   }));
+
+  byId('gift-card').addEventListener('click', event => {
+    opener = event.currentTarget;
+    show('Инфо', element('p', 'Ссылка ведет на https://vimos.ru/elektronnaya-podarochnaya-karta'));
+  });
 
   byId('account-exit').addEventListener('click', () => {
     opener = byId('account-exit');
