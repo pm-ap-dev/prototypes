@@ -166,7 +166,7 @@
   .account-nav { position: sticky; top: 18px; min-width: 0; padding: 12px; background: #f7f7f7; border: 1px solid #e3e3e3; border-radius: 16px; }
   .account-nav-inner { display: flex; flex-direction: column; gap: 4px; }
   .account-identity { display: grid; gap: 2px; padding: 8px 12px; }
-  .account-identity .muted { font-size: 13px; }
+  .account-identity .muted { font-size: 14px; }
   .account-nav button { width: 100%; min-height: 44px; padding: 10px 12px; text-align: left; white-space: nowrap; border: 0; border-radius: 10px; font-size: 15px; background: transparent; }
   .account-nav .account-favorites { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
   .account-count { min-width: 24px; padding: 2px 6px; border-radius: 999px; background: #e3e3e3; color: #333; font-size: 13px; text-align: center; }
@@ -197,6 +197,24 @@
     .account-shell { padding-inline: 14px; }
     .site-footer a { right: 14px; }
   }
+  #topup { margin-top: 9px; text-align: center; border-radius: 999px; background: #171717; color: white; }
+  #topup:hover { background: #333; }
+  .account-identity { grid-template-columns: minmax(0,1fr); }
+  .invoice-row { display:flex; align-items:center; gap:8px; flex-wrap:wrap; padding:10px 0; border-top:1px solid #ddd; overflow-wrap:anywhere; }
+  .invoice-row div { flex:1; min-width:0; }
+  .invoice-row a, #dialog-body a { display:inline-flex; min-height:44px; min-width:44px; align-items:center; justify-content:center; color:#171717; font-weight:600; }
+  #dialog-body a { background:#171717; color:white; border-radius:999px; }
+  #pending { --row-height: 26px; --list-gap: 6px; font-size: 14px; line-height: 20px; }
+  #pending h3 { margin: 8px 0 var(--list-gap); color: #606060; font-size: 14px; font-weight: 400; }
+  #pending .invoice-row { padding: 0; font-weight: 400; border: 0; }
+  #pending h3, #pending .link { display: flex; align-items: center; line-height: 20px; }
+  #pending h3, #pending .invoice-row a, #pending .link { min-height: var(--row-height); padding: 0; }
+  #pending .invoice-row svg { width: 17px; height: 17px; }
+  #pending .link { margin-top: var(--list-gap); text-align: left; font-size: 14px; }
+  @media (pointer: coarse) {
+    #pending { --row-height: 38px; }
+  }
+  #sum[aria-invalid=true] { border-color:#991b1b; }
 </style>
 </head>
 <body>
@@ -219,6 +237,8 @@
           <strong>ООО «СТАТУС ТЕСТ»</strong>
           <span class="muted">Карта <strong>1479017</strong></span>
           <span class="muted">Сальдо <strong>100&nbsp;000&nbsp;р.</strong></span>
+          <button type="button" class="primary" id="topup">Пополнить</button>
+          <div id="pending"></div>
         </div>
         <hr class="account-nav-divider" aria-hidden="true">
         <button type="button" data-account-section="profile">Профиль</button>
@@ -649,6 +669,127 @@
   favoritesCount.setAttribute('aria-label', 'Товаров в избранном ' + favoritesCount.textContent);
 
   const nav = byId('account-nav');
+  const invoiceKey = 'vimos-v2-invoices-' + organizationId;
+  let invoices = [];
+  try { invoices = JSON.parse(localStorage.getItem(invoiceKey) || '[]'); } catch {}
+  const invoiceSum = n => BigInt(n).toLocaleString('ru-RU') + ' р.';
+  const invoiceName = bill => 'Счет №' + bill.id + ' - ' + invoiceSum(bill.sum);
+
+  // Встраиваем страницу как JPEG для автономного PDF с кириллицей.
+  function invoicePDF(bill) {
+    const canvas = document.createElement('canvas');
+    canvas.width = 1190;
+    canvas.height = 1684;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = 'white';
+    ctx.fillRect(0, 0, 1190, 1684);
+    ctx.fillStyle = '#222';
+    function line(text, y, font = '30px Arial') {
+      ctx.font = font;
+      ctx.fillText(text, 88, y, 1014);
+    }
+    line('ВИМОС   /   Демонстрационный документ', 125);
+    line('Счет №' + bill.id + ' от ' + bill.date, 260, 'bold 52px Arial');
+    line('Плательщик: ООО «СТАТУС ТЕСТ»', 375);
+    line('Карта: ' + organizationId, 431);
+    ctx.fillRect(88, 510, 1014, 2);
+    line('Пополнение', 590);
+    line('Итого: ' + invoiceSum(bill.sum), 695, 'bold 42px Arial');
+    line('Образец для проверки интерфейса. Не предназначен для оплаты.', 850, '26px Arial');
+    const jpg = Uint8Array.from(atob(canvas.toDataURL('image/jpeg', .96).split(',')[1]), c => c.charCodeAt(0));
+    const stream = 'q 595 0 0 842 0 0 cm /PageImage Do Q\n';
+    const parts = ['%PDF-1.4\n'];
+    const offsets = [];
+    function object(...data) {
+      offsets.push(new Blob(parts).size);
+      parts.push(offsets.length + ' 0 obj\n', ...data, '\nendobj\n');
+    }
+    object('<< /Type /Catalog /Pages 2 0 R >>');
+    object('<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
+    object('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /XObject << /PageImage 4 0 R >> >> /Contents 5 0 R >>');
+    object('<< /Type /XObject /Subtype /Image /Width 1190 /Height 1684 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + jpg.length + ' >>\nstream\n', jpg, '\nendstream');
+    object('<< /Length ' + stream.length + ' >>\nstream\n', stream, 'endstream');
+    const start = new Blob(parts).size;
+    parts.push('xref\n0 6\n0000000000 65535 f \n', ...offsets.map(n => String(n).padStart(10,'0') + ' 00000 n \n'),
+      'trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n' + start + '\n%%EOF');
+    return new Blob(parts, {type:'application/pdf'});
+  }
+
+  function invoiceLink(bill, compact = false) {
+    const a = element('a', 'Скачать счет PDF');
+    a.href = '#';
+    a.download = 'invoice-' + bill.id + '.pdf';
+    if (compact) {
+      a.title = 'Скачать счет №' + bill.id;
+      a.setAttribute('aria-label', a.title);
+      a.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>';
+    }
+    a.onclick = () => {
+      const url = URL.createObjectURL(invoicePDF(bill));
+      a.href = url;
+      setTimeout(() => URL.revokeObjectURL(url), 120000);
+    };
+    return a;
+  }
+
+  function renderInvoices() {
+    const pending = byId('pending');
+    pending.replaceChildren();
+    if (invoices.length) pending.append(element('h3', 'Ожидает оплаты'));
+    invoices.slice(0, 2).forEach(bill => {
+      const row = element('div','');
+      row.className = 'invoice-row';
+      row.append(element('div', invoiceSum(bill.sum)), invoiceLink(bill, true));
+      pending.append(row);
+    });
+    if (invoices.length > 2) {
+      const all = element('button','Все');
+      all.className = 'link';
+      all.onclick = () => {
+        opener = all;
+        show('Инфо',
+          element('p', 'По клику на кнопку "Все" пользователь переходит в раздел Документы.'),
+          element('small', 'В прототипе переход в раздел не выполняется.'));
+      };
+      pending.append(all);
+    }
+  }
+  renderInvoices();
+  byId('topup').onclick = event => {
+    opener = event.currentTarget;
+    const form = element('form','');
+    form.innerHTML = '<label for="sum">Сумма, р.</label><input id="sum" inputmode="numeric" autocomplete="off" placeholder="1 000" aria-describedby="hint"><small id="hint" aria-live="polite">Укажите сумму в целых рублях от 1 р.</small><button class="primary" disabled>Сформировать счет</button>';
+    show('Пополнение', form);
+    const input = byId('sum');
+    const submit = form.querySelector('button');
+    const digits = () => input.value.replace(/[ \u00a0\u202f]/g,'');
+    input.oninput = () => {
+      const value = digits();
+      submit.disabled = !/^\d+$/.test(value) || BigInt(value) < 1n;
+      const invalid = !!value && submit.disabled;
+      input.setAttribute('aria-invalid', invalid);
+      byId('hint').textContent = invalid ? 'Введите целое число больше нуля.' : 'Укажите сумму в целых рублях от 1 р.';
+      if (!submit.disabled && input.selectionStart === input.value.length) input.value = BigInt(value).toLocaleString('ru-RU');
+    };
+    input.focus();
+    form.onsubmit = e => {
+      e.preventDefault();
+      if (submit.disabled) return;
+      submit.disabled = true;
+      const bill = {id:(invoices[0]?.id || 12344) + 1, sum:digits(), date:new Date().toLocaleDateString('ru-RU')};
+      invoices.unshift(bill);
+      let saved = true;
+      try { localStorage.setItem(invoiceKey, JSON.stringify(invoices)); } catch { saved = false; }
+      renderInvoices();
+      show('Счет сформирован', element('strong',invoiceName(bill)), element('p','Сальдо изменится после поступления оплаты.'),
+        invoiceLink(bill), element('small', saved ? 'Демонстрационный счет. Не предназначен для оплаты.' : 'Счет доступен только до перезагрузки страницы.'));
+    };
+  };
+  dialog.addEventListener('click', e => {
+    const r = dialog.getBoundingClientRect();
+    if (e.target === dialog && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) dialog.close();
+  });
+
   const menuToggle = byId('account-menu-toggle');
   const sectionButtons = nav.querySelectorAll('[data-account-section]');
 
@@ -725,6 +866,9 @@
     else opener?.focus();
   });
   byId('reset').addEventListener('click', () => {
+    invoices = [];
+    try { localStorage.removeItem(invoiceKey); } catch {}
+    renderInvoices();
     balance = initialBalance;
     amountDraft = '';
     historyList.querySelectorAll('[data-demo]').forEach(row => row.remove());
