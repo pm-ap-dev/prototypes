@@ -42,16 +42,18 @@
   progress::-webkit-progress-bar { background: #ddd; }
   progress::-webkit-progress-value { background: #333; }
   progress::-moz-progress-bar { background: #333; }
-  .tier { display: grid; align-content: start; gap: 8px; padding: 10px 12px; }
+  .tier { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; }
   .tiers { align-items: end; }
   .tiers > .tier:nth-child(1) { min-height: calc(var(--reward-card-height, 0px) * 0.75); }
   .tiers > .tier:nth-child(2) { min-height: calc(var(--reward-card-height, 0px) * 0.875); }
   .tiers > .tier:nth-child(3) { min-height: var(--reward-card-height, 0px); }
   .tier-range { font-size: 14px; }
+  .tier-remaining { margin-top: auto; }
+  .tier .tag { align-self: flex-start; }
   .tier.current { border: 2px solid #222; padding: 9px 11px; background: #eee; }
   .rewards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 12px; }
-  .rewards > article { min-width: 0; }
-  .reward-transfer { gap: 16px; }
+  .rewards > article { min-width: 0; gap: 16px; }
+  .rewards > article > h3 { min-height: 2.6em; }
   .reward-transfer > .primary { justify-self: stretch; }
   .transfer-help { font-size: 14px; line-height: 1.25; }
   .reward-controls { display: none; }
@@ -300,7 +302,7 @@
             </div>
             <div class="rewards" id="rewards-track">
               <article class="panel stack reward-transfer">
-                <h3>Бонусы на карту физического лица</h3>
+                <h3>Бонусы на карту сотрудника</h3>
                 <button id="start" class="primary" aria-describedby="transfer-help">Обменять баллы</button>
                 <div class="transfer-help muted" id="transfer-help">
                   <p>1 балл = 1,3 бонуса</p>
@@ -308,11 +310,11 @@
                 </div>
               </article>
               <article class="panel stack upcoming">
-                <h3>Карты других магазинов · Giftery</h3>
+                <h3>Подарочные карты из каталога Giftery</h3>
                 <span class="tag">Скоро</span>
               </article>
               <article class="panel stack upcoming">
-                <h3>Подарки</h3>
+                <h3>Витрина подарков ВИМОС</h3>
                 <span class="tag">Скоро</span>
               </article>
             </div>
@@ -448,12 +450,19 @@
       const rangeLabel = element('p', range);
       rangeLabel.className = 'tier-range muted';
       card.append(element('h3', tier.percent + '% · ' + tier.name), rangeLabel);
+      if (current) {
+        const label = element('span', 'Ваш уровень скидки');
+        label.className = 'tag';
+        card.append(label);
+      }
       if (turnover < tier.from) {
         const progress = element('progress', '');
         progress.max = tier.from;
         progress.value = turnover;
         progress.setAttribute('aria-label', 'Оборот до скидки ' + tier.percent + '%');
-        card.append(element('p', 'Осталось ' + rubles(tier.from - turnover)), progress);
+        const remaining = element('p', 'Осталось ' + rubles(tier.from - turnover));
+        remaining.className = 'tier-remaining';
+        card.append(remaining, progress);
       }
       return card;
     });
